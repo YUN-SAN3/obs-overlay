@@ -40,8 +40,8 @@ public class ScreenMixin {
     }
 
     @Inject(method = "extractRenderStateWithTooltipAndSubtitles", at = @At("RETURN"))
-    private void forceFlushDeferred(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a, CallbackInfo ci) {
+    private void forceFlushDeferred(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         GuiGraphicsExtractor overlayGuiGraphics = OBSOverlay.getAPI().getOverlayGuiGraphicsExtractor();
-        if (overlayGuiGraphics != null) overlayGuiGraphics.extractDeferredElements(mouseX, mouseY, a);
+        if (overlayGuiGraphics != null) overlayGuiGraphics.extractDeferredElements();
     }
 }

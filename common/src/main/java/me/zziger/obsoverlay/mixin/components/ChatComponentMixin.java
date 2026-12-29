@@ -10,7 +10,12 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 @Mixin(ChatComponent.class)
 public class ChatComponentMixin {
-    @ModifyVariable(method = "extractRenderState*", at = @At("HEAD"), argsOnly = true, index = 1)
+    @ModifyVariable(
+            method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;ILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z)V",
+            at = @At("HEAD"),
+            argsOnly = true,
+            index = 1
+    )
     private GuiGraphicsExtractor drawStart(GuiGraphicsExtractor graphics) {
         return OBSOverlay.getAPI().getGuiGraphicsExtractor(AllDefaultOverlayComponents.chat, graphics);
     }

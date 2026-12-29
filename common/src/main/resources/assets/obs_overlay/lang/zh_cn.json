@@ -1,6 +1,8 @@
 {
   "modmenu.descriptionTranslation.obs_overlay": "通过把 HUD 元素变为叠加层的方式使其从 OBS 推流中隐藏。",
   "obs_overlay.failed_to_init": "OBS Overlay 初始化失败",
+  "obs_overlay.opengl_required": "OBS Overlay 需要 OpenGL 渲染器",
+  "obs_overlay.opengl_required.description": "请在 选项 > 视频设置 > 图形 API 中选择 OpenGL，然后重启游戏。",
   "obs_overlay.config.title": "OBS Overlay 设置",
   "obs_overlay.config.components_to_overlay": "选择要从 OBS 隐藏的组件:",
   "obs_overlay.config.components_to_overlay.tooltip": "选定的组件将被渲染为叠加层，因此从 OBS 的游戏捕捉中隐藏",

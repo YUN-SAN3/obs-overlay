@@ -29,6 +29,13 @@ subprojects {
     }
 
     repositories {
+        // Mainland China mirrors first for Maven Central artifacts. Mod-specific
+        // repositories below keep their upstream URLs because these mirrors do
+        // not proxy Fabric, Architectury, Modrinth, Terraformers or Shedaniel.
+        maven { name = "Aliyun Maven Public"; url = "https://maven.aliyun.com/repository/public" }
+        maven { name = "Tencent Maven Public"; url = "https://mirrors.cloud.tencent.com/nexus/repository/maven-public/" }
+        maven { name = "Fabric"; url = "https://maven.fabricmc.net/" }
+        maven { name = "Architectury"; url = "https://maven.architectury.dev/" }
         maven {
             url = "https://api.modrinth.com/maven"
         }

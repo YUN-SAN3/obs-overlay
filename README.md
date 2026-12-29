@@ -10,15 +10,46 @@
 
 ## Installation
 
-This mod is **client-only**.\
-At the moment only **Windows** is supported.
+This mod is **client-only** and currently supports **Windows** only.
+
+The Minecraft 26.4 port targets **Fabric**:
+
+- Minecraft `26.4.x`
+- Fabric Loader `0.20.0+`
+- Java `25+`
+
+> [!IMPORTANT]
+> OBS Overlay requires Minecraft's **OpenGL** renderer. Minecraft 26.4 may select Vulkan automatically. Open `Options > Video Settings > Graphics API`, select **OpenGL**, and restart the game before using the mod. When Vulkan is active, OBS Overlay disables its renderer and shows a toast explaining how to switch.
 
 ### Dependencies
 
 - Cloth Config API
-- Architectury API
 - Fabric API (Fabric only)
 - Mod Menu (Optional, Fabric only)
+
+### Building
+
+On Windows with JDK 25 installed:
+
+```powershell
+.\build-26.4-fabric.cmd
+```
+
+The script uses the configured Maven mirrors (`Aliyun` and `Tencent`) for Maven Central artifacts, keeps a project-local Gradle cache under `.gradle/port-home`, and writes the full build output to `build-26.4-fabric.log`. The release JAR is written to `fabric/build/libs/obs_overlay-fabric-2.0.0-beta.3+26.4.jar`.
+
+Optional environment variables:
+
+- `OBS_GRADLE_TASK` — override the Gradle task (default `:fabric:build`)
+- `OBS_PROXY_HOST` / `OBS_PROXY_PORT` — enable an HTTP proxy (disabled by default)
+- `JAVA_HOME` — override the detected JDK 25 location
+
+To run the development client with the supported renderer:
+
+```powershell
+.\gradlew.bat :fabric:runClient -PobsGraphicsBackend=opengl
+```
+
+The 26.4 target builds Fabric only. The legacy `neoforge` source directory remains in the repository for reference and is excluded from the Gradle build.
 
 ## Features
 

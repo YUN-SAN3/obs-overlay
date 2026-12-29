@@ -21,6 +21,10 @@ public class OverlayHook {
     private static PointerByReference reference;
     private static final ArrayList<Handler> handlerList = new ArrayList<>();
     private static MinHook minHook;
+    // JNA callbacks are only weakly referenced by native code. Keep strong
+    // references for as long as the hook is installed.
+    private static MinHook.GlSwapWindow sdlSwapCallback;
+    private static MinHook.wglSwapBuffers wglSwapCallback;
 
     public interface Handler {
         void run();
@@ -81,23 +85,59 @@ public class OverlayHook {
     }
 
     private static void initHook() {
-        Pointer module = Kernel32.INSTANCE.GetModuleHandleA("opengl32.dll");
-        Pointer proc = Kernel32.INSTANCE.GetProcAddress(module, "wglSwapBuffers");
+        // Minecraft 26.4 presents OpenGL frames through SDL3. Hook the SDL
+        // window swap entry point first, then fall back to older native entry
+        // points in case SDL is not the active presentation path.
+        String hookTarget = "SDL3.dll!SDL_GL_SwapWindow";
+        Pointer proc = findProc("SDL3.dll", "SDL_GL_SwapWindow");
+        if (proc == null) {
+            hookTarget = "gdi32.dll!SwapBuffers";
+            proc = findProc("gdi32.dll", "SwapBuffers");
+        }
+        if (proc == null) {
+            hookTarget = "opengl32.dll!wglSwapBuffers";
+            proc = findProc("opengl32.dll", "wglSwapBuffers");
+        }
+        if (proc == null) {
+            throw new OverlayHookException("Failed to locate the window buffer swap function");
+        }
 
         try {
             MinHook minhook = getMinHook();
-            minhook.MH_Initialize();
+            checkHookResult("MH_Initialize", minhook.MH_Initialize());
             reference = new PointerByReference();
 
-            minhook.MH_CreateHook(proc, (hDc) -> {
-                handlerList.forEach(Handler::run);
-                Function origFunction = Function.getFunction(reference.getValue(), Function.ALT_CONVENTION);
-                return (boolean) origFunction.invoke(Boolean.class, new Object[]{hDc});
-            }, reference);
-            minhook.MH_EnableHook(proc);
+            if (hookTarget.startsWith("SDL3.dll!")) {
+                sdlSwapCallback = (window) -> {
+                    handlerList.forEach(Handler::run);
+                    Function origFunction = Function.getFunction(reference.getValue(), Function.C_CONVENTION);
+                    return (boolean) origFunction.invoke(Boolean.class, new Object[]{window});
+                };
+                checkHookResult("MH_CreateHook", minhook.MH_CreateHook(proc, sdlSwapCallback, reference));
+            } else {
+                wglSwapCallback = (hDc) -> {
+                    handlerList.forEach(Handler::run);
+                    Function origFunction = Function.getFunction(reference.getValue(), Function.ALT_CONVENTION);
+                    return (boolean) origFunction.invoke(Boolean.class, new Object[]{hDc});
+                };
+                checkHookResult("MH_CreateHook", minhook.MH_CreateHook(proc, wglSwapCallback, reference));
+            }
+            checkHookResult("MH_EnableHook", minhook.MH_EnableHook(proc));
+            OBSOverlay.LOGGER.info("Installed overlay present hook on {}", hookTarget);
         } catch (Exception e) {
             OBSOverlay.LOGGER.error("Failed to initialize MinHook");
             throw e;
+        }
+    }
+
+    private static Pointer findProc(String moduleName, String procName) {
+        Pointer module = Kernel32.INSTANCE.GetModuleHandleA(moduleName);
+        return module == null ? null : Kernel32.INSTANCE.GetProcAddress(module, procName);
+    }
+
+    private static void checkHookResult(String operation, int status) {
+        if (status != 0) {
+            throw new OverlayHookException(operation + " failed with MinHook status " + status);
         }
     }
 

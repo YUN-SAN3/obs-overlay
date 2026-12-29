@@ -11,9 +11,9 @@ import me.zziger.obsoverlay.mixin.accessor.GuiRendererRenderStateAccessor;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.render.GuiRenderer;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.state.gui.GuiRenderState;
 import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.Final;
@@ -27,6 +27,7 @@ import java.util.Objects;
 
 @Mixin(GameRenderer.class)
 public abstract class GameRendererMixin {
+    private static boolean testIconErrorLogged = false;
     /*@Inject(method = "renderItemInHand(Lnet/minecraft/client/Camera;FLorg/joml/Matrix4f;)V", at = @At(value = "HEAD"))
     private void renderHand(Camera camera, float tickDelta, Matrix4f matrix4f, CallbackInfo ci) {
         OverlayRenderer renderer = OBSOverlay.getRenderer();
@@ -42,16 +43,20 @@ public abstract class GameRendererMixin {
     }*/
 
     @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/render/GuiRenderer;render()V", shift = At.Shift.BEFORE))
-    private void renderTestIcon(DeltaTracker deltaTracker, boolean renderLevel, CallbackInfo ci) {
+    private void renderTestIcon(CallbackInfo ci) {
         if (OBSOverlayConfig.get().showTestIcon && OBSOverlay.getIsInitialized()) {
             try {
                 GuiGraphicsExtractor overlayGraphics = Objects.requireNonNull(OBSOverlay.getRenderer()).getGuiGraphicsExtractor();
                 overlayGraphics.blitSprite(
-                        RenderPipelines.GUI_TEXTURED,
+                        GuiPipeline.TEXTURED,
                         Identifier.withDefaultNamespace("icon/checkmark"),
                         0, 0, 16, 16
                 );
-            } catch (Exception ignored) {
+            } catch (Exception e) {
+                if (!testIconErrorLogged) {
+                    testIconErrorLogged = true;
+                    OBSOverlay.LOGGER.error("Failed to draw overlay test icon", e);
+                }
             }
         }
     }
@@ -82,7 +87,7 @@ public abstract class GameRendererMixin {
     private Minecraft minecraft;
 
     @Inject(method = "extract", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;extractRenderState(Lnet/minecraft/client/DeltaTracker;ZZ)V", shift = At.Shift.AFTER))
-    private void fixCursor(DeltaTracker deltaTracker, boolean advanceGameTime, CallbackInfo ci) {
+    private void fixCursor(DeltaTracker deltaTracker, boolean renderLevel, CallbackInfo ci) {
         if (!OBSOverlay.getIsInitialized()) return;
 
         GuiGraphicsExtractor graphics = OBSOverlay.getAPI().getOverlayGuiGraphicsExtractor();

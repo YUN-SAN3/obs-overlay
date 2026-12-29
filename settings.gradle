@@ -1,5 +1,7 @@
 pluginManagement {
     repositories {
+        maven { name = 'Aliyun Gradle Plugin'; url = 'https://maven.aliyun.com/repository/gradle-plugin' }
+        maven { name = 'Tencent Maven Public'; url = 'https://mirrors.cloud.tencent.com/nexus/repository/maven-public/' }
         maven { url "https://maven.fabricmc.net/" }
         maven { url "https://maven.architectury.dev/" }
         maven { url "https://files.minecraftforge.net/maven/" }
@@ -11,4 +13,5 @@ rootProject.name = 'obs_overlay'
 
 include 'common'
 include 'fabric'
-include 'neoforge'
+// The 26.4 port currently targets Fabric only. The legacy NeoForge module stays
+// in the repository for reference but is intentionally not part of this build.

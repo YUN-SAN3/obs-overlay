@@ -1,10 +1,10 @@
 package me.zziger.obsoverlay;
 
-import com.mojang.blaze3d.pipeline.RenderPipeline;
 import me.zziger.obsoverlay.mixin.accessor.GuiGraphicsExtractorAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.renderer.state.gui.GuiRenderState;
 import net.minecraft.client.model.Model;
@@ -41,7 +41,11 @@ public class DummyGuiGraphicsExtractor extends GuiGraphicsExtractor {
     }
 
     @Override
-    public void fill(RenderPipeline pipeline, int minX, int minY, int maxX, int maxY, int color) {
+    public void fill(int minX, int minY, int maxX, int maxY, int color) {
+    }
+
+    @Override
+    public void fill(GuiPipeline pipeline, int minX, int minY, int maxX, int maxY, int color) {
     }
 
     @Override
@@ -49,39 +53,43 @@ public class DummyGuiGraphicsExtractor extends GuiGraphicsExtractor {
     }
 
     @Override
-    public void fill(RenderPipeline pipeline, TextureSetup textureSetup, int minX, int minY, int maxX, int maxY) {
+    public void fill(GuiPipeline pipeline, TextureSetup textureSetup, int minX, int minY, int maxX, int maxY) {
     }
 
     @Override
-    public void blitSprite(RenderPipeline pipeline, Identifier sprite, int x, int y, int width, int height) {
+    public void blitSprite(GuiPipeline pipeline, Identifier sprite, int x, int y, int width, int height) {
     }
 
     @Override
-    public void blitSprite(RenderPipeline pipeline, Identifier sprite, int x, int y, int width, int height, int color) {
+    public void blitSprite(GuiPipeline pipeline, Identifier sprite, int x, int y, int width, int height, float alpha) {
     }
 
     @Override
-    public void blitSprite(RenderPipeline pipeline, Identifier sprite, int textureWidth, int textureHeight, int u, int v, int x, int y, int width, int height) {
+    public void blitSprite(GuiPipeline pipeline, Identifier sprite, int x, int y, int width, int height, int color) {
     }
 
     @Override
-    public void blitSprite(RenderPipeline pipeline, Identifier sprite, int textureWidth, int textureHeight, int u, int v, int x, int y, int width, int height, int color) {
+    public void blitSprite(GuiPipeline pipeline, Identifier sprite, int textureWidth, int textureHeight, int u, int v, int x, int y, int width, int height) {
     }
 
     @Override
-    public void blitSprite(RenderPipeline pipeline, TextureAtlasSprite sprite, int x, int y, int width, int height) {
+    public void blitSprite(GuiPipeline pipeline, Identifier sprite, int textureWidth, int textureHeight, int u, int v, int x, int y, int width, int height, int color) {
     }
 
     @Override
-    public void blitSprite(RenderPipeline pipeline, TextureAtlasSprite sprite, int x, int y, int width, int height, int color) {
+    public void blitSprite(GuiPipeline pipeline, TextureAtlasSprite sprite, int x, int y, int width, int height) {
     }
 
     @Override
-    public void blit(RenderPipeline pipeline, Identifier atlas, int x, int y, float u, float v, int width, int height, int uWidth, int vHeight) {
+    public void blitSprite(GuiPipeline pipeline, TextureAtlasSprite sprite, int x, int y, int width, int height, int color) {
     }
 
     @Override
-    public void blit(RenderPipeline pipeline, Identifier atlas, int x, int y, float u, float v, int width, int height, int uWidth, int vHeight, int textureWidth, int textureHeight) {
+    public void blit(GuiPipeline pipeline, Identifier atlas, int x, int y, float u, float v, int width, int height, int uWidth, int vHeight) {
+    }
+
+    @Override
+    public void blit(GuiPipeline pipeline, Identifier atlas, int x, int y, float u, float v, int width, int height, int uWidth, int vHeight, int textureWidth, int textureHeight) {
     }
 
     @Override
@@ -118,5 +126,13 @@ public class DummyGuiGraphicsExtractor extends GuiGraphicsExtractor {
 
     @Override
     public void item(ItemStack stack, int x, int y, int seed) {
+    }
+
+    @Override
+    public void fakeItem(ItemStack stack, int x, int y) {
+    }
+
+    @Override
+    public void fakeItem(ItemStack stack, int x, int y, int seed) {
     }
 }

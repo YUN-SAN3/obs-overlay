@@ -1,6 +1,8 @@
 {
   "modmenu.descriptionTranslation.obs_overlay": "Hide HUD elements from OBS stream by making them an overlay.",
   "obs_overlay.failed_to_init": "OBS Overlay failed to initialize",
+  "obs_overlay.opengl_required": "OBS Overlay requires the OpenGL renderer",
+  "obs_overlay.opengl_required.description": "Set Options > Video Settings > Graphics API to OpenGL and restart the game.",
   "obs_overlay.config.title": "OBS Overlay Settings",
   "obs_overlay.config.components_to_overlay": "Select components to hide from OBS:",
   "obs_overlay.config.components_to_overlay.tooltip": "Selected components will be rendered as an overlay, and therefore hidden from OBS' game capture",

@@ -4,6 +4,7 @@ import me.zziger.obsoverlay.api.IOverlayAPI;
 import me.zziger.obsoverlay.api.impl.DummyOverlayAPI;
 import me.zziger.obsoverlay.api.impl.NormalOverlayAPI;
 import me.zziger.obsoverlay.component.AllDefaultOverlayComponents;
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
@@ -53,9 +54,25 @@ public final class OBSOverlay {
 
     public static void initRender() {
         try {
+            String graphicsBackend = RenderSystem.getDevice().getDeviceInfo().backendName();
+            if (!"OpenGL".equalsIgnoreCase(graphicsBackend)) {
+                LOGGER.warn(
+                        "OBS Overlay requires the OpenGL renderer, but Minecraft is using {}. "
+                                + "Select OpenGL in Video Settings > Graphics API and restart the game.",
+                        graphicsBackend
+                );
+                OverlayUtils.showToast(
+                        Component.translatable("obs_overlay.opengl_required"),
+                        Component.translatable("obs_overlay.opengl_required.description")
+                );
+                renderer = null;
+                api = new DummyOverlayAPI();
+                return;
+            }
             renderer = new OverlayRenderer();
             api = new NormalOverlayAPI(renderer);
             initialized = true;
+            LOGGER.info("OBS Overlay renderer initialized");
         } catch (Throwable e) {
             LOGGER.error("Failed to initialize OBS Overlay render", e);
             OverlayUtils.showToast(Component.literal("Failed to initialize OBS Overlay"), Component.literal(e.getMessage()));

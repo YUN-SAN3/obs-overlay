@@ -1,26 +1,27 @@
 package me.zziger.obsoverlay;
 
-import com.mojang.blaze3d.GpuFormat;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.GpuSurface;
-import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.systems.SurfaceException;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuTexture;
-import com.mojang.blaze3d.textures.GpuTextureView;
+import com.mojang.renderpearl.api.GpuFormat;
+import com.mojang.renderpearl.api.commands.CommandEncoder;
+import com.mojang.renderpearl.api.commands.RenderPass;
+import com.mojang.renderpearl.api.device.GpuSurface;
+import com.mojang.renderpearl.api.device.SurfaceException;
+import com.mojang.renderpearl.api.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.GpuTexture;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
+import com.mojang.renderpearl.frontend.FrontendGpuSurface;
 import me.zziger.obsoverlay.component.IOverlayComponent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPassLayouts;
 import net.minecraft.client.renderer.state.gui.GuiRenderState;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Vector4f;
 
 import java.io.Closeable;
 import java.util.Optional;
-import java.util.OptionalDouble;
 
 public class OverlayRenderer implements Closeable {
     private boolean framebufferOverridden = false;
@@ -43,7 +44,13 @@ public class OverlayRenderer implements Closeable {
 
     private void initializeFramebuffers() {
         Minecraft client = Minecraft.getInstance();
-        RenderTarget simpleFramebuffer = new TextureTarget("Overlay Target", client.getWindow().getWidth(), client.getWindow().getHeight(), true, GpuFormat.RGBA8_UNORM);
+        RenderTarget simpleFramebuffer = new TextureTarget(
+                "Overlay Target",
+                client.getWindow().getWidth(),
+                client.getWindow().getHeight(),
+                GpuFormat.RGBA8_UNORM,
+                GpuFormat.D32_FLOAT
+        );
         clearFramebuffer(simpleFramebuffer);
         this.overlayFramebuffer = new OverlayFramebuffer(simpleFramebuffer);
     }
@@ -53,7 +60,7 @@ public class OverlayRenderer implements Closeable {
      */
     private void initializeSurface() {
         Minecraft client = Minecraft.getInstance();
-        this.overlaySurface = new GpuSurface(new OverlaySurfaceBackend());
+        this.overlaySurface = new FrontendGpuSurface(new OverlaySurfaceBackend(client.getWindow().handle()));
         try {
             this.overlaySurface.configure(new GpuSurface.Configuration(
                     client.getWindow().getWidth(),
@@ -75,7 +82,7 @@ public class OverlayRenderer implements Closeable {
         if (colorTexture == null) return;
 
         CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
-        if (target.useDepth && target.getDepthTexture() != null) {
+        if (target.hasDepth() && target.getDepthTexture() != null) {
             encoder.clearColorAndDepthTextures(colorTexture, new Vector4f(0, 0, 0, 0), target.getDepthTexture(), 1.0);
         } else {
             encoder.clearColorTexture(colorTexture, new Vector4f(0, 0, 0, 0));
@@ -157,15 +164,16 @@ public class OverlayRenderer implements Closeable {
 
         try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
                 () -> "Overlay Composite",
+                RenderPassLayouts.COLOR_ONLY,
                 mainColorView,
-                Optional.empty(),
-                null,
-                OptionalDouble.empty()
+                Optional.empty()
         )) {
-//            renderPass.setPipeline(RenderPipelines.ENTITY_OUTLINE_BLIT);
-            renderPass.setPipeline(OverlayPipelines.OVERLAY_COMPOSITE);
+            renderPass.setPipeline(RenderSystem.getCompiledPipeline(
+                    OverlayPipelines.OVERLAY_COMPOSITE,
+                    RenderPassLayouts.COLOR_ONLY.subpass(0)
+            ));
             RenderSystem.bindDefaultUniforms(renderPass);
-            renderPass.bindTexture(
+            renderPass.setUniform(
                     "InSampler",
                     overlayView,
                     RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST)

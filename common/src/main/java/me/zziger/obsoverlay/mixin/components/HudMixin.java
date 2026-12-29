@@ -35,11 +35,6 @@ public class HudMixin {
         return OBSOverlay.getAPI().getGuiGraphicsExtractor(AllDefaultOverlayComponents.chat, graphics);
     }
 
-    @ModifyVariable(method = "extractTabList", at = @At("HEAD"), argsOnly = true, index = 1)
-    private GuiGraphicsExtractor drawStartPlayerList(GuiGraphicsExtractor graphics) {
-        return OBSOverlay.getAPI().getGuiGraphicsExtractor(AllDefaultOverlayComponents.playerList, graphics);
-    }
-
     @ModifyVariable(method = "extractSubtitleOverlay", at = @At("HEAD"), argsOnly = true, index = 1)
     private GuiGraphicsExtractor drawStartSubtitles(GuiGraphicsExtractor graphics) {
         return OBSOverlay.getAPI().getGuiGraphicsExtractor(AllDefaultOverlayComponents.subtitles, graphics);

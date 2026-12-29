@@ -6,6 +6,15 @@ plugins {
 loom {
     accessWidenerPath = project(":common").loom.accessWidenerPath
     injectAccessWidener(tasks.named('shadowJar'))
+
+    // OBS Overlay composites through the OpenGL command encoder. Minecraft
+    // 26.4 may select Vulkan by default, so pin the development client to the
+    // backend the mod supports.
+    runs {
+        client {
+            programArgs "--graphicsBackend", (project.findProperty("obsGraphicsBackend") ?: "opengl")
+        }
+    }
 }
 
 architectury {
@@ -64,7 +73,7 @@ unifiedPublishing {
     project {
         displayName = "[Fabric $mcVersion] v$rootProject.mod_version"
         releaseType = "beta"
-        gameVersions = ["26.2"]
+        gameVersions = ["26.4"]
         gameLoaders = ["fabric"]
 
         mainPublication jar
