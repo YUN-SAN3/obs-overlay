@@ -85,11 +85,17 @@ public class OverlayHook {
     }
 
     private static void initHook() {
-        // Minecraft 26.4 presents OpenGL frames through SDL3. Hook the SDL
-        // window swap entry point first, then fall back to older native entry
-        // points in case SDL is not the active presentation path.
-        String hookTarget = "SDL3.dll!SDL_GL_SwapWindow";
-        Pointer proc = findProc("SDL3.dll", "SDL_GL_SwapWindow");
+        // Minecraft 26.4 presents OpenGL frames through SDL3 -> GDI32 ->
+        // gdi32full. OBS hooks the public GDI32 entry point and captures the
+        // frame before forwarding to gdi32full. Hooking the inner gdi32full
+        // implementation makes our overlay run AFTER OBS captured the main
+        // frame but BEFORE the buffer is actually swapped, so the overlay is
+        // visible on screen without leaking into the stream.
+        //
+        // Fall back to the public GDI32 entry point, wglSwapBuffers and SDL in
+        // that order if the inner implementation is unavailable.
+        String hookTarget = "gdi32full.dll!SwapBuffers";
+        Pointer proc = findProc("gdi32full.dll", "SwapBuffers");
         if (proc == null) {
             hookTarget = "gdi32.dll!SwapBuffers";
             proc = findProc("gdi32.dll", "SwapBuffers");
@@ -97,6 +103,10 @@ public class OverlayHook {
         if (proc == null) {
             hookTarget = "opengl32.dll!wglSwapBuffers";
             proc = findProc("opengl32.dll", "wglSwapBuffers");
+        }
+        if (proc == null) {
+            hookTarget = "SDL3.dll!SDL_GL_SwapWindow";
+            proc = findProc("SDL3.dll", "SDL_GL_SwapWindow");
         }
         if (proc == null) {
             throw new OverlayHookException("Failed to locate the window buffer swap function");

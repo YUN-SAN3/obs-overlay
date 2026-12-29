@@ -24,6 +24,7 @@ import java.io.Closeable;
 import java.util.Optional;
 
 public class OverlayRenderer implements Closeable {
+    private boolean loggedFirstComposite = false;
     private boolean framebufferOverridden = false;
     private OverlayFramebuffer overlayFramebuffer;
     private GpuSurface overlaySurface;
@@ -147,6 +148,10 @@ public class OverlayRenderer implements Closeable {
         if (mainTarget.getColorTextureView() == null) return;
 
         renderQuad(overlayFramebuffer.object, mainTarget);
+        if (!loggedFirstComposite) {
+            loggedFirstComposite = true;
+            OBSOverlay.LOGGER.info("OBS Overlay completed its first overlay composite");
+        }
 
         try {
             overlaySurface.acquireNextTexture();
